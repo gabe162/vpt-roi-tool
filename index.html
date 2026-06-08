@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advisor ROI Calculator — Vantage Point Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1A2B47;
+    --navy-mid: #243659;
+    --navy-light: #2e4270;
+    --gold: #C9A961;
+    --gold-light: #e2c97e;
+    --gold-pale: rgba(201,169,97,0.12);
+    --white: #ffffff;
+    --off-white: #F8F6F1;
+    --text-muted: rgba(255,255,255,0.55);
+    --text-secondary: rgba(255,255,255,0.75);
+    --border: rgba(201,169,97,0.2);
+    --green: #4CAF7D;
+    --green-pale: rgba(76,175,125,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--white);
+  }
+  .header-logo {
+    width: 36px;
+    height: 36px;
+    background: var(--gold-pale);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .header-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+  }
+  .header-tool {
+    font-size: 12px;
+    color: var(--gold);
+    background: var(--gold-pale);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+  .back-link {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 52px 32px 40px;
+    max-width: 860px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    color: var(--white);
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto 32px;
+    font-weight: 300;
+  }
+
+  /* ── LAYOUT ── */
+  .main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 32px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .main { grid-template-columns: 1fr; }
+    .results-col { position: static !important; }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card:last-child { margin-bottom: 0; }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+
+  /* ── FORM ROWS ── */
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .field-row.single { grid-template-columns: 1fr; }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+  }
+  .field label .hint {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+  .field input, .field select {
+    height: 40px;
+    padding: 0 12px;
+    background: var(--navy);
+    border: 1px solid rgba(201,169,97,0.25);
+    border-radius: 8px;
+    color: var(--white);
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  .field select option { background: var(--navy-mid); }
+  .field input[type="range"] {
+    height: auto;
+    padding: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    accent-color: var(--gold);
+  }
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .range-row input[type="range"] { flex: 1; }
+  .range-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  /* toggle switch */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .toggle-row:first-child { padding-top: 0; }
+  .toggle-label { font-size: 13px; color: var(--text-secondary); }
+  .toggle-label small { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .toggle {
+    position: relative;
+    width: 40px; height: 22px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.12);
+    border-radius: 22px;
+    transition: background 0.2s;
+  }
+  .toggle-slider:before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; top: 3px;
+    background: var(--white);
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  .toggle input:checked + .toggle-slider { background: var(--gold); }
+  .toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+  /* ── RESULTS COLUMN ── */
+  .results-col {
+    position: sticky;
+    top: 24px;
+  }
+
+  .result-total {
+    background: linear-gradient(135deg, #1e3355 0%, #243659 100%);
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .result-total-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .result-total-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 6vw, 58px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .result-total-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 300;
+  }
+  .result-multiplier {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-pale);
+    border: 1px solid rgba(76,175,125,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+    margin-top: 14px;
+  }
+
+  .result-breakdown {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .breakdown-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    gap: 12px;
+  }
+  .breakdown-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .breakdown-item-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .breakdown-item-label small {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .breakdown-item-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--white);
+    white-space: nowrap;
+    text-align: right;
+  }
+  .breakdown-item-val.zero { color: var(--text-muted); font-weight: 400; }
+  .breakdown-divider {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+  .breakdown-divider .breakdown-item-label { color: var(--white); font-weight: 500; }
+  .breakdown-divider .breakdown-item-val { color: var(--gold); font-size: 16px; }
+
+  /* fee comparison */
+  .fee-compare {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .fee-compare-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .fee-bar-row {
+    margin-bottom: 14px;
+  }
+  .fee-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .fee-bar-label span:first-child { color: var(--text-secondary); }
+  .fee-bar-label span:last-child { font-weight: 600; color: var(--white); }
+  .fee-bar-track {
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .fee-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .fee-bar-fill.cost { background: rgba(255,255,255,0.25); }
+  .fee-bar-fill.value { background: var(--gold); }
+
+  /* CTA */
+  .cta-card {
+    background: var(--gold-pale);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+  }
+  .cta-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  .cta-btn {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: background 0.2s, transform 0.15s;
+    cursor: pointer;
+    border: none;
+    font-family: 'Inter', sans-serif;
+  }
+  .cta-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* qualitative value pills */
+  .qual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .qual-item {
+    background: var(--gold-pale);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .qual-icon {
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .qual-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .qual-text strong {
+    display: block;
+    color: var(--white);
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+
+  /* print / export */
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .btn-outline {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.2s, color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* section divider */
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 6px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  @media print {
+    body { background: white; color: #1A2B47; }
+    .header, .back-link, .cta-card, .actions-row { display: none; }
+    .card { border: 1px solid #ddd; background: #f9f9f9; }
+    .result-total { background: white; border: 2px solid var(--gold); }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="https://gabe162.github.io/vpt-tools/" class="header-brand">
+    <div class="header-logo">V</div>
+    <span class="header-name">Vantage Point Travel</span>
+  </a>
+  <span class="header-tool">Advisor ROI Calculator</span>
+  <a href="https://gabe162.github.io/vpt-tools/" class="back-link">← All tools</a>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">Sales Tool · Consultation Closer</div>
+  <h1>What is booking through VPT <em>actually worth</em>?</h1>
+  <p class="hero-sub">Enter the trip details and show your client the real dollar value — perks, points, time, expertise, and protection — they'd leave on the table booking alone.</p>
+</div>
+
+<div class="main">
+
+  <!-- LEFT: INPUTS -->
+  <div class="inputs-col">
+
+    <!-- Trip basics -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Trip Overview</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Total trip cost ($)</label>
+          <input type="number" id="tripCost" value="12000" min="0" step="500" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Number of travelers</label>
+          <input type="number" id="travelers" value="2" min="1" max="20" oninput="calc()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Trip nights</label>
+          <input type="number" id="nights" value="10" min="1" max="90" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Destination type</label>
+          <select id="destType" onchange="calc()">
+            <option value="international">International</option>
+            <option value="domestic">Domestic</option>
+            <option value="cruise">Cruise</option>
+            <option value="safari">Safari / Adventure</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row single">
+        <div class="field">
+          <label>Hotel category</label>
+          <select id="hotelCat" onchange="calc()">
+            <option value="luxury">Luxury / 5-star (Virtuoso preferred)</option>
+            <option value="upscale">Upscale / 4-star</option>
+            <option value="midscale">Mid-scale / 3-star</option>
+            <option value="none">No hotel (cruise / all-inclusive)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Virtuoso perks -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Virtuoso Hotel Perks</div>
+      <div class="section-label">Included for eligible bookings</div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Room upgrade (when available)
+          <small>Based on avg. upgrade value for room category</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_upgrade" checked onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Daily breakfast for 2
+          <small>Typically $60–$120/day at luxury properties</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_breakfast" checked onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Property credit (F&B / spa)
+          <small>Usually $100–$200 per stay</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_credit" checked onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Early check-in / late check-out
+          <small>Avoids $75–$150 hotel fee if needed</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_checkinout" checked onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          VIP amenity / welcome gift
+          <small>Fruit, wine, local specialty — ~$40 avg</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_amenity" checked onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+
+    <!-- Points & miles -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Points & Miles Value</div>
+      <div class="section-label">Optimized redemptions vs. cash booking</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Flight class booked</label>
+          <select id="flightClass" onchange="calc()">
+            <option value="none">No flights</option>
+            <option value="economy">Economy</option>
+            <option value="premium">Premium Economy</option>
+            <option value="business" selected>Business</option>
+            <option value="first">First Class</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Loyalty program strength</label>
+          <select id="loyaltyStr" onchange="calc()">
+            <option value="none">None / casual</option>
+            <option value="moderate" selected>Moderate (some cards)</option>
+            <option value="strong">Strong (multiple programs)</option>
+            <option value="expert">Expert optimizer</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row single">
+        <div class="field">
+          <label>Estimated award savings vs. cash <span class="hint">(slide to adjust)</span></label>
+          <div class="range-row">
+            <input type="range" id="awardSavings" min="0" max="8000" step="100" value="1800" oninput="syncRange('awardSavings','awardSavingsVal','$',true); calc()">
+            <span class="range-val" id="awardSavingsVal">$1,800</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time savings -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Time Savings</div>
+      <div class="section-label">Research, booking, coordination, and troubleshooting</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Hours saved planning & booking</label>
+          <div class="range-row">
+            <input type="range" id="hoursSaved" min="0" max="60" step="1" value="20" oninput="syncRange('hoursSaved','hoursSavedVal','',false,' hrs'); calc()">
+            <span class="range-val" id="hoursSavedVal">20 hrs</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Client's hourly rate / value ($)</label>
+          <input type="number" id="hourlyRate" value="200" min="25" max="2000" step="25" oninput="calc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Avoided mistakes -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Avoided Costs & Risk Protection</div>
+      <div class="section-label">What goes wrong when booking direct</div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Rebooking / change fee avoidance
+          <small>VPT advocacy saves avg. $350–$800 per incident</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_rebook" checked onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          Missed connection / hotel resolutions
+          <small>Supplier relationships unlock rapid fixes</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_connections" checked onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          OTA markup removal
+          <small>Direct supplier rates vs. Expedia/Google markup (~4–8%)</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_ota" onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          24/7 in-trip support value
+          <small>Concierge response vs. hold queue — estimated $150</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="t_support" checked onchange="calc()"><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+
+    <!-- VPT fee -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> VPT Advisory Fee</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Service / planning fee ($)</label>
+          <input type="number" id="vptFee" value="500" min="0" step="100" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Fee structure</label>
+          <select id="feeType" onchange="calc()">
+            <option value="flat">Flat fee</option>
+            <option value="pct">% of trip cost</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /inputs-col -->
+
+  <!-- RIGHT: RESULTS -->
+  <div class="results-col">
+
+    <div class="result-total">
+      <div class="result-total-label">Total value delivered by VPT</div>
+      <div class="result-total-amount" id="totalVal">$0</div>
+      <div class="result-total-sub">vs. booking on your own</div>
+      <div class="result-multiplier" id="multiplierBadge">
+        <span>↑</span> <span id="multiplierText">— × return</span>
+      </div>
+    </div>
+
+    <div class="result-breakdown">
+      <div class="breakdown-title">Value breakdown</div>
+
+      <div class="breakdown-item">
+        <div class="breakdown-item-label">Virtuoso hotel perks<small>Upgrades, breakfast, credits, gifts</small></div>
+        <div class="breakdown-item-val" id="br_virtuoso">—</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-item-label">Points & miles savings<small>Award optimization vs. cash fares</small></div>
+        <div class="breakdown-item-val" id="br_points">—</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-item-label">Time savings<small>Hours freed × your hourly value</small></div>
+        <div class="breakdown-item-val" id="br_time">—</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-item-label">Avoided costs / risk protection<small>Fees, markups, emergencies</small></div>
+        <div class="breakdown-item-val" id="br_risk">—</div>
+      </div>
+
+      <div class="breakdown-item breakdown-divider">
+        <div class="breakdown-item-label">Total value</div>
+        <div class="breakdown-item-val" id="br_total">—</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-item-label">Less: VPT advisory fee</div>
+        <div class="breakdown-item-val" id="br_fee" style="color: rgba(255,255,255,0.5)">—</div>
+      </div>
+      <div class="breakdown-item breakdown-divider">
+        <div class="breakdown-item-label" style="font-weight:600;color:var(--gold)">Net gain to client</div>
+        <div class="breakdown-item-val" style="color:var(--gold);font-size:17px" id="br_net">—</div>
+      </div>
+    </div>
+
+    <!-- Fee vs value bar chart -->
+    <div class="fee-compare">
+      <div class="fee-compare-title">Fee vs. value delivered</div>
+      <div class="fee-bar-row">
+        <div class="fee-bar-label">
+          <span>VPT advisory fee</span>
+          <span id="bar_fee_label">$500</span>
+        </div>
+        <div class="fee-bar-track"><div class="fee-bar-fill cost" id="bar_fee" style="width:0%"></div></div>
+      </div>
+      <div class="fee-bar-row">
+        <div class="fee-bar-label">
+          <span>Total value delivered</span>
+          <span id="bar_val_label">$0</span>
+        </div>
+        <div class="fee-bar-track"><div class="fee-bar-fill value" id="bar_val" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <!-- Intangible / qualitative value -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title"><span class="dot"></span> Beyond the Numbers</div>
+      <div class="qual-grid">
+        <div class="qual-item">
+          <div class="qual-icon">🌍</div>
+          <div class="qual-text"><strong>110+ countries</strong>Personal travel intel no algorithm has</div>
+        </div>
+        <div class="qual-item">
+          <div class="qual-icon">🤝</div>
+          <div class="qual-text"><strong>Global network</strong>Suppliers, guides & private operators</div>
+        </div>
+        <div class="qual-item">
+          <div class="qual-icon">✈️</div>
+          <div class="qual-text"><strong>Loyalty mastery</strong>Deep knowledge of every major program</div>
+        </div>
+        <div class="qual-item">
+          <div class="qual-icon">⭐</div>
+          <div class="qual-text"><strong>Exclusive rates</strong>Preferred supplier pricing & inclusions</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn-outline" onclick="window.print()">🖨 Print summary</button>
+      <button class="btn-outline" onclick="copyResults()">📋 Copy results</button>
+    </div>
+
+    <div class="cta-card" style="margin-top:20px">
+      <p>Ready to start planning? Share this summary with your client or reach out to get started.</p>
+      <a href="https://vantagepointtravel.com" class="cta-btn">Book with Vantage Point Travel</a>
+    </div>
+
+  </div><!-- /results-col -->
+</div><!-- /main -->
+
+<script>
+// ── VIRTUOSO PERK TABLES ──
+const UPGRADE_VAL = { luxury: 300, upscale: 150, midscale: 60, none: 0 };
+const BREAKFAST_NIGHTLY = { luxury: 90, upscale: 55, midscale: 30, none: 0 };
+const CREDIT_VAL = { luxury: 150, upscale: 75, midscale: 0, none: 0 };
+const CHECKINOUT_VAL = { luxury: 120, upscale: 80, midscale: 40, none: 0 };
+const AMENITY_VAL = { luxury: 60, upscale: 40, midscale: 20, none: 0 };
+
+// ── RISK VALUES ──
+const REBOOK_VAL = 550;
+const CONNECTION_VAL = 400;
+const SUPPORT_VAL = 150;
+
+function getOtaVal(tripCost) { return Math.round(tripCost * 0.055); }
+
+// ── FORMAT ──
+function fmt(n) {
+  if (n === 0) return '—';
+  return '$' + Math.round(n).toLocaleString();
+}
+function fmtAlways(n) {
+  return '$' + Math.round(n).toLocaleString();
+}
+
+// ── RANGE SYNC ──
+function syncRange(id, displayId, prefix, currency, suffix = '') {
+  const val = parseFloat(document.getElementById(id).value);
+  const el = document.getElementById(displayId);
+  if (currency) {
+    el.textContent = prefix + Math.round(val).toLocaleString() + suffix;
+  } else {
+    el.textContent = prefix + val + suffix;
+  }
+}
+
+// ── MAIN CALC ──
+function calc() {
+  const tripCost = parseFloat(document.getElementById('tripCost').value) || 0;
+  const travelers = parseInt(document.getElementById('travelers').value) || 1;
+  const nights = parseInt(document.getElementById('nights').value) || 1;
+  const hotelCat = document.getElementById('hotelCat').value;
+  const flightClass = document.getElementById('flightClass').value;
+  const loyaltyStr = document.getElementById('loyaltyStr').value;
+  const hoursSaved = parseFloat(document.getElementById('hoursSaved').value) || 0;
+  const hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+  const awardSavings = parseFloat(document.getElementById('awardSavings').value) || 0;
+  const vptFeeInput = parseFloat(document.getElementById('vptFee').value) || 0;
+  const feeType = document.getElementById('feeType').value;
+
+  const actualFee = feeType === 'pct' ? tripCost * (vptFeeInput / 100) : vptFeeInput;
+
+  // ── VIRTUOSO ──
+  let virtuoso = 0;
+  if (document.getElementById('t_upgrade').checked) virtuoso += UPGRADE_VAL[hotelCat] * travelers;
+  if (document.getElementById('t_breakfast').checked) virtuoso += BREAKFAST_NIGHTLY[hotelCat] * nights * travelers;
+  if (document.getElementById('t_credit').checked) virtuoso += CREDIT_VAL[hotelCat];
+  if (document.getElementById('t_checkinout').checked) virtuoso += CHECKINOUT_VAL[hotelCat];
+  if (document.getElementById('t_amenity').checked) virtuoso += AMENITY_VAL[hotelCat];
+
+  // ── POINTS ──
+  let points = awardSavings;
+
+  // loyalty multiplier bonus note (doesn't add numeric value, reflected in slider guidance)
+  // ── TIME ──
+  let time = hoursSaved * hourlyRate;
+
+  // ── RISK ──
+  let risk = 0;
+  if (document.getElementById('t_rebook').checked) risk += REBOOK_VAL;
+  if (document.getElementById('t_connections').checked) risk += CONNECTION_VAL;
+  if (document.getElementById('t_ota').checked) risk += getOtaVal(tripCost);
+  if (document.getElementById('t_support').checked) risk += SUPPORT_VAL;
+
+  const totalGross = virtuoso + points + time + risk;
+  const netGain = totalGross - actualFee;
+  const multiplier = actualFee > 0 ? (totalGross / actualFee) : 0;
+
+  // ── UPDATE DOM ──
+  document.getElementById('totalVal').textContent = fmtAlways(totalGross);
+  document.getElementById('br_virtuoso').textContent = fmt(virtuoso);
+  document.getElementById('br_virtuoso').className = 'breakdown-item-val' + (virtuoso === 0 ? ' zero' : '');
+  document.getElementById('br_points').textContent = fmt(points);
+  document.getElementById('br_points').className = 'breakdown-item-val' + (points === 0 ? ' zero' : '');
+  document.getElementById('br_time').textContent = fmt(time);
+  document.getElementById('br_time').className = 'breakdown-item-val' + (time === 0 ? ' zero' : '');
+  document.getElementById('br_risk').textContent = fmt(risk);
+  document.getElementById('br_risk').className = 'breakdown-item-val' + (risk === 0 ? ' zero' : '');
+  document.getElementById('br_total').textContent = fmtAlways(totalGross);
+  document.getElementById('br_fee').textContent = actualFee > 0 ? '–' + fmtAlways(actualFee) : '—';
+  document.getElementById('br_net').textContent = fmtAlways(netGain);
+
+  // multiplier badge
+  if (multiplier >= 1) {
+    document.getElementById('multiplierText').textContent = multiplier.toFixed(1) + '× return on advisory fee';
+  } else {
+    document.getElementById('multiplierText').textContent = '— × return';
+  }
+
+  // bars
+  const maxBar = Math.max(totalGross, actualFee, 1);
+  document.getElementById('bar_fee').style.width = Math.min((actualFee / maxBar) * 100, 100) + '%';
+  document.getElementById('bar_val').style.width = Math.min((totalGross / maxBar) * 100, 100) + '%';
+  document.getElementById('bar_fee_label').textContent = fmtAlways(actualFee);
+  document.getElementById('bar_val_label').textContent = fmtAlways(totalGross);
+}
+
+function copyResults() {
+  const total = document.getElementById('totalVal').textContent;
+  const net = document.getElementById('br_net').textContent;
+  const mult = document.getElementById('multiplierText').textContent;
+  const virt = document.getElementById('br_virtuoso').textContent;
+  const pts = document.getElementById('br_points').textContent;
+  const time = document.getElementById('br_time').textContent;
+  const risk = document.getElementById('br_risk').textContent;
+  const fee = document.getElementById('br_fee').textContent;
+
+  const text = `VPT Advisor ROI Summary
+──────────────────────
+Total value delivered: ${total}
+Net gain to client: ${net}
+Return on fee: ${mult}
+
+Breakdown:
+  Virtuoso hotel perks: ${virt}
+  Points & miles savings: ${pts}
+  Time savings: ${time}
+  Avoided costs / risk: ${risk}
+  VPT advisory fee: ${fee}
+
+vantagepointtravel.com`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded', () => {
+  // init range display
+  syncRange('awardSavings', 'awardSavingsVal', '$', true);
+  syncRange('hoursSaved', 'hoursSavedVal', '', false, ' hrs');
+  calc();
+});
+</script>
+</body>
+</html>
